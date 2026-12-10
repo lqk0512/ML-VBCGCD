@@ -164,6 +164,7 @@ cython_debug/
 backup
 logs
 outputs
+data
 saved_models
 __pycache__
 
