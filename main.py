@@ -72,7 +72,7 @@ def Dataloader(args):
         cub200Loader = CUB200Loader(args = args)
         train_loader, test_loader, test_old_loader, test_all_loader = load_mode(args, cub200Loader)
 
-    elif args.dataset == 'voc2007':
+    elif args.dataset in ('voc2007', 'voc2012'):
         voc_loader = VOC2007Loader(args=args)
         train_loader, test_loader, test_old_loader, test_all_loader = load_mode(args, voc_loader)
 
@@ -288,6 +288,9 @@ def evaluate_voc_multilabel(args, classifier, stage, log_root):
         "ImageSets/Main/test.txt"
     )
 
+    expected_test_images = 5823 if args.dataset == "voc2012" else 4952
+    if args.dataset == "voc2012":
+        test_ids_path = Path("data/voctrainval_11-may-2012/VOCdevkit/VOC2012/ImageSets/Main/val.txt")
     if not test_ids_path.exists():
         raise FileNotFoundError(
             f"Test split not found: {test_ids_path.resolve()}"
@@ -302,9 +305,9 @@ def evaluate_voc_multilabel(args, classifier, stage, log_root):
 
     print(f"[eval] test split IDs: {len(test_ids)}")
 
-    if len(test_ids) != 4952:
+    if len(test_ids) != expected_test_images:
         raise ValueError(
-            f"Expected 4952 test IDs, found {len(test_ids)}"
+            f"Expected {expected_test_images} test IDs, found {len(test_ids)}"
         )
 
     image_labels = {}
@@ -356,7 +359,7 @@ def evaluate_voc_multilabel(args, classifier, stage, log_root):
     print(f"[eval] test GT images: {len(image_labels)}")
 
     # VOC2007 test has 4,952 images in this dataset setup.
-    expected_test_images = 4952
+    pass
     if len(image_labels) != expected_test_images:
         raise ValueError(
             f"Expected {expected_test_images} test GT images, "
@@ -473,15 +476,9 @@ def evaluate_voc_multilabel(args, classifier, stage, log_root):
     # probability for that class. Images without regions retain zero scores.
     y_score = np.zeros((len(image_ids), num_classes), dtype=np.float32)
 
-    # for image_id, region_indices in regions_by_image.items():
-    #     row = image_to_row[image_id]
-    #     y_score[row] = np.max(region_probs[region_indices], axis=0)
     for image_id, region_indices in regions_by_image.items():
         row = image_to_row[image_id]
-        labeled = [idx for idx in region_indices
-                if int(regions[idx].get("label", -1)) >= 0]
-        if labeled:
-            y_score[row] = np.max(region_probs[labeled], axis=0)
+        y_score[row] = np.max(region_probs[region_indices], axis=0)
 
     y_pred = (y_score >= threshold).astype(np.uint8)
 
@@ -1196,7 +1193,7 @@ if __name__ == '__main__':
             testing_set = {'test_old': test_data, 'test_all': test_data, 'known_test': test_data}
 
             s_classifier.run(train_data._x, train_data._y, test_data._x, test_data._y, current_stage=i, testing_set=testing_set)
-            if args.dataset == 'voc2007':
+            if args.dataset in ('voc2007', 'voc2012'):
                 evaluate_voc_multilabel(args, s_classifier, i, f"logs/{log_saved_dir}")
 
             known_test_data = test_data
@@ -1223,5 +1220,5 @@ if __name__ == '__main__':
             testing_set = {'test_old': test_old_data, 'test_all': test_all_data, 'known_test': known_test_data}
 
             s_classifier.run(train_data._x, pred, test_data._x, test_data._y, current_stage=i, testing_set=testing_set)
-            if args.dataset == 'voc2007':
+            if args.dataset in ('voc2007', 'voc2012'):
                 evaluate_voc_multilabel(args, s_classifier, i, f"logs/{log_saved_dir}")

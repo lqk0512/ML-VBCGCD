@@ -118,6 +118,8 @@ def main():
     ap.add_argument("--pretrain_path", default=None)
     ap.add_argument("--region_iou_threshold", type=float, default=0.3)
     ap.add_argument("--max_images", type=int, default=0, help="Debug only; 0 means all images")
+    ap.add_argument("--train_split", default="trainval")
+    ap.add_argument("--eval_split", default="test")
     args = ap.parse_args()
 
     trainval_root = Path(args.voc_trainval_root).resolve()
@@ -141,7 +143,7 @@ def main():
     for split in ("trainval", "test"):
         split_root = trainval_root if split == "trainval" else test_root
 
-        split_file = split_root / "ImageSets" / "Main" / f"{split}.txt"
+        split_file = split_root / "ImageSets" / "Main" / f"{dict(trainval=args.train_split, test=args.eval_split)[split]}.txt"
         if not split_file.exists():
             raise FileNotFoundError(f"Missing split file: {split_file}")
 
