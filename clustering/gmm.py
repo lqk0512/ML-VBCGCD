@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-from typing import override
+from typing_extensions import override
 from sklearn.mixture import GaussianMixture
 from .clustering_base import ClusteringBase
 

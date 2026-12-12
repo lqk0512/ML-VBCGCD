@@ -9,7 +9,7 @@ from continuum import ClassIncremental
 
 from abc import ABC
 from abc import abstractmethod
-from typing import override
+from typing_extensions import override
 
 from collections import namedtuple
 
